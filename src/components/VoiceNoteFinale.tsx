@@ -328,7 +328,7 @@ export function VoiceNoteFinale({
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full text-xs sm:text-sm font-medium border bg-white/[0.06] border-white/15 text-slate-200 hover:bg-white/[0.12] transition-all cursor-pointer"
               >
                 <Film className="w-3.5 h-3.5" />
-                Skip to Clip
+                w8 for end
               </button>
             </div>
           </div>

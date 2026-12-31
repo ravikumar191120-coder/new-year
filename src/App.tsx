@@ -4,7 +4,7 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { MessageCircle, Mic, Music, RotateCcw, Sparkles } from 'lucide-react';
+import { Mic, Music, RotateCcw, Sparkles } from 'lucide-react';
 import { TIMELINE } from './data/wishes';
 import { CelebrationAudio } from './engine/audio';
 import { NewYearCanvas } from './engine/NewYearCanvas';
@@ -247,28 +247,6 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [countdownMode, handleNextChapter, handlePrevChapter, handleReplay, handleToggleMute, handleTogglePlay]);
 
-  // Shareable WhatsApp link with warm personalized message
-  const shareUrl = useMemo(() => {
-    try {
-      const url = new URL(window.location.href);
-      if (recipient.trim()) url.searchParams.set('to', recipient.trim());
-      else url.searchParams.delete('to');
-      if (senderName.trim()) url.searchParams.set('by', senderName.trim());
-      else url.searchParams.delete('by');
-      return url.toString();
-    } catch {
-      return window.location.href;
-    }
-  }, [recipient, senderName]);
-
-  const whatsappHref = useMemo(() => {
-    const greeting = recipient.trim()
-      ? `Happy New Year 2027, ${recipient.trim()}! ✨🎆`
-      : 'Happy New Year 2027! ✨🎆';
-    const msg = `${greeting}\nI wished you Happy New Year 2,027 times in 60 languages — tap to watch:\n${shareUrl}\n— ${senderName}`;
-    return `https://wa.me/?text=${encodeURIComponent(msg)}`;
-  }, [recipient, senderName, shareUrl]);
-
   // Headline transitions matching exact video choreography
   const slideProgress = easeOutCubic(
     (currentTime - TIMELINE.introHoldEnd) /
@@ -417,9 +395,9 @@ export default function App() {
               Make a wish for 2027! ✨
             </div>
 
-            {/* One-Click Voice Note, Send a Wish, Replay & WhatsApp Share row right on the Finale */}
+            {/* Centered Larger Blinking Hero "Play My VN" Button + Quiet Secondary Actions */}
             <div
-              className={`flex flex-wrap items-center justify-center gap-2 mb-0.5 px-3 transition-all duration-700 ${
+              className={`flex flex-col items-center justify-center gap-2.5 mb-1 px-3 transition-all duration-700 ${
                 isFinale
                   ? 'opacity-100 translate-y-0 pointer-events-auto'
                   : 'opacity-0 translate-y-2 pointer-events-none'
@@ -431,43 +409,34 @@ export default function App() {
                   triggerHaptic(30);
                   setVnOpen(true);
                 }}
-                className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-gradient-to-r from-amber-300 via-amber-400 to-yellow-200 hover:brightness-110 text-[#120d04] text-xs font-semibold shadow-[0_6px_26px_rgba(245,179,66,0.42)] transition-all cursor-pointer"
+                className="vn-hero-blink inline-flex items-center justify-center gap-2.5 px-7 py-2.5 sm:px-8 sm:py-3 rounded-full bg-gradient-to-r from-amber-300 via-amber-400 to-yellow-200 hover:brightness-110 text-[#120d04] text-sm sm:text-base font-bold tracking-tight transition-all cursor-pointer"
               >
-                <Mic className="w-3.5 h-3.5" />
+                <Mic className="w-4 h-4 sm:w-5 sm:h-5" />
                 Play My VN
               </button>
 
-              <button
-                type="button"
-                onClick={handleSendWish}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-amber-300/18 hover:bg-amber-300/28 border border-amber-300/40 text-amber-100 text-xs font-medium backdrop-blur-md shadow-[0_6px_22px_rgba(245,179,66,0.18)] transition-all cursor-pointer"
-              >
-                <Sparkles className="w-3.5 h-3.5" />
-                Send a Wish
-              </button>
+              <div className="flex flex-wrap items-center justify-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleSendWish}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-amber-300/18 hover:bg-amber-300/28 border border-amber-300/40 text-amber-100 text-xs font-medium backdrop-blur-md shadow-[0_6px_22px_rgba(245,179,66,0.18)] transition-all cursor-pointer"
+                >
+                  <Sparkles className="w-3.5 h-3.5" />
+                  Send a Wish
+                </button>
 
-              <button
-                type="button"
-                onClick={() => {
-                  triggerHaptic(30);
-                  handleReplay();
-                }}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#0a0d1d]/78 hover:bg-[#161c38]/90 border border-white/18 text-white/95 text-xs font-medium backdrop-blur-md shadow-[0_6px_22px_rgba(0,0,0,0.45)] transition-colors cursor-pointer"
-              >
-                <RotateCcw className="w-3.5 h-3.5" />
-                Replay
-              </button>
-
-              <a
-                href={whatsappHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => triggerHaptic(30)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#25D366]/90 hover:bg-[#22c35e] text-[#051a0d] text-xs font-semibold shadow-[0_6px_22px_rgba(37,211,102,0.28)] transition-colors cursor-pointer"
-              >
-                <MessageCircle className="w-3.5 h-3.5" />
-                WhatsApp
-              </a>
+                <button
+                  type="button"
+                  onClick={() => {
+                    triggerHaptic(30);
+                    handleReplay();
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#0a0d1d]/78 hover:bg-[#161c38]/90 border border-white/18 text-white/95 text-xs font-medium backdrop-blur-md shadow-[0_6px_22px_rgba(0,0,0,0.45)] transition-colors cursor-pointer"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  Replay
+                </button>
+              </div>
             </div>
 
             <CodeTerminal currentTime={currentTime} customRecipient={recipient} />

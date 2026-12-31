@@ -69,9 +69,27 @@
   animation: eqWave 0.95s ease-in-out infinite;
 }
 
+@keyframes vnPulseGlow {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+    box-shadow: 0 0 26px rgba(245, 179, 66, 0.48), 0 8px 30px rgba(0, 0, 0, 0.45);
+  }
+  50% {
+    opacity: 0.78;
+    transform: scale(1.045);
+    box-shadow: 0 0 42px rgba(255, 218, 122, 0.85), 0 0 68px rgba(245, 171, 61, 0.42);
+  }
+}
+
+.vn-hero-blink {
+  animation: vnPulseGlow 1.35s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .caret-blink,
-  .eq-bar-active {
+  .eq-bar-active,
+  .vn-hero-blink {
     animation: none;
     opacity: 1;
   }
