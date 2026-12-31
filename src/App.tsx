@@ -4,12 +4,13 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { MessageCircle, Music, RotateCcw, Sparkles } from 'lucide-react';
+import { MessageCircle, Mic, Music, RotateCcw, Sparkles } from 'lucide-react';
 import { TIMELINE } from './data/wishes';
 import { CelebrationAudio } from './engine/audio';
 import { NewYearCanvas } from './engine/NewYearCanvas';
 import { CodeTerminal } from './components/CodeTerminal';
 import { TimelineControls } from './components/TimelineControls';
+import { VoiceNoteFinale } from './components/VoiceNoteFinale';
 import { triggerHaptic } from './utils/haptics';
 
 const CHAPTERS = [0.0, 0.95, 4.35, 5.38, 6.42, 12.2];
@@ -77,6 +78,8 @@ export default function App() {
   const [wishNonce, setWishNonce] = useState<number>(0);
   const [wishBannerVisible, setWishBannerVisible] = useState<boolean>(false);
   const wishTimerRef = useRef<number | null>(null);
+  const [vnOpen, setVnOpen] = useState<boolean>(false);
+  const wasMusicOnBeforeMediaRef = useRef<boolean>(false);
 
   // Tick live countdown every 1s & auto-launch fireworks the exact moment midnight strikes!
   useEffect(() => {
@@ -139,6 +142,26 @@ export default function App() {
       setWishBannerVisible(false);
     }, 4200);
   }, [audio]);
+
+  const handleMediaActiveChange = useCallback(
+    (active: boolean) => {
+      if (active) {
+        if (audio.isEnabled()) {
+          wasMusicOnBeforeMediaRef.current = true;
+          audio.setEnabled(false);
+        }
+      } else if (wasMusicOnBeforeMediaRef.current) {
+        wasMusicOnBeforeMediaRef.current = false;
+        audio.setEnabled(true);
+        setIsMuted(false);
+      }
+    },
+    [audio]
+  );
+
+  const handleCelebrateBurst = useCallback(() => {
+    setWishNonce((n) => n + 1);
+  }, []);
 
   const handleEnableMusic = useCallback(() => {
     triggerHaptic(30);
@@ -226,12 +249,16 @@ export default function App() {
 
   // Shareable WhatsApp link with warm personalized message
   const shareUrl = useMemo(() => {
-    const url = new URL(window.location.href);
-    if (recipient.trim()) url.searchParams.set('to', recipient.trim());
-    else url.searchParams.delete('to');
-    if (senderName.trim()) url.searchParams.set('by', senderName.trim());
-    else url.searchParams.delete('by');
-    return url.toString();
+    try {
+      const url = new URL(window.location.href);
+      if (recipient.trim()) url.searchParams.set('to', recipient.trim());
+      else url.searchParams.delete('to');
+      if (senderName.trim()) url.searchParams.set('by', senderName.trim());
+      else url.searchParams.delete('by');
+      return url.toString();
+    } catch {
+      return window.location.href;
+    }
   }, [recipient, senderName]);
 
   const whatsappHref = useMemo(() => {
@@ -390,7 +417,7 @@ export default function App() {
               Make a wish for 2027! ✨
             </div>
 
-            {/* One-Click Send a Wish, Replay & WhatsApp Share row right on the Finale */}
+            {/* One-Click Voice Note, Send a Wish, Replay & WhatsApp Share row right on the Finale */}
             <div
               className={`flex flex-wrap items-center justify-center gap-2 mb-0.5 px-3 transition-all duration-700 ${
                 isFinale
@@ -400,11 +427,23 @@ export default function App() {
             >
               <button
                 type="button"
+                onClick={() => {
+                  triggerHaptic(30);
+                  setVnOpen(true);
+                }}
+                className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-gradient-to-r from-amber-300 via-amber-400 to-yellow-200 hover:brightness-110 text-[#120d04] text-xs font-semibold shadow-[0_6px_26px_rgba(245,179,66,0.42)] transition-all cursor-pointer"
+              >
+                <Mic className="w-3.5 h-3.5" />
+                Play My VN
+              </button>
+
+              <button
+                type="button"
                 onClick={handleSendWish}
-                className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-gradient-to-r from-amber-300/95 via-amber-400/95 to-yellow-200/95 hover:brightness-110 text-[#120d04] text-xs font-semibold shadow-[0_6px_24px_rgba(245,179,66,0.34)] transition-all cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-amber-300/18 hover:bg-amber-300/28 border border-amber-300/40 text-amber-100 text-xs font-medium backdrop-blur-md shadow-[0_6px_22px_rgba(245,179,66,0.18)] transition-all cursor-pointer"
               >
                 <Sparkles className="w-3.5 h-3.5" />
-                Send a Wish ✨
+                Send a Wish
               </button>
 
               <button
@@ -427,7 +466,7 @@ export default function App() {
                 className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#25D366]/90 hover:bg-[#22c35e] text-[#051a0d] text-xs font-semibold shadow-[0_6px_22px_rgba(37,211,102,0.28)] transition-colors cursor-pointer"
               >
                 <MessageCircle className="w-3.5 h-3.5" />
-                Share on WhatsApp
+                WhatsApp
               </a>
             </div>
 
@@ -469,6 +508,15 @@ export default function App() {
         }}
         onSeek={handleSeek}
         onChangeNames={handleChangeNames}
+      />
+      {/* Animated Voice Note -> Auto Final Video Clip Finale Overlay */}
+      <VoiceNoteFinale
+        open={vnOpen}
+        senderName={senderName}
+        onClose={() => setVnOpen(false)}
+        onReplayAll={handleReplay}
+        onMediaActiveChange={handleMediaActiveChange}
+        onCelebrateBurst={handleCelebrateBurst}
       />
     </main>
   );

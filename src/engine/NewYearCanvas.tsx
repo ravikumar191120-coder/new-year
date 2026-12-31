@@ -947,16 +947,32 @@ export function NewYearCanvas({
         ctx.arc(x, y, haloR, 0, Math.PI * 2);
         ctx.fill();
 
-        // Paper lantern body
+        // Paper lantern body (cross-browser rounded rectangle fallback)
         const lw = 14 * l.scale;
         const lh = 19 * l.scale;
-        const lg = ctx.createLinearGradient(x, y - lh / 2, x, y + lh / 2);
+        const lr = Math.min(5 * l.scale, lw / 2, lh / 2);
+        const lx = x - lw / 2;
+        const ly = y - lh / 2;
+        const lg = ctx.createLinearGradient(x, ly, x, ly + lh);
         lg.addColorStop(0, '#ffefc0');
         lg.addColorStop(0.55, '#ffb74d');
         lg.addColorStop(1, '#f57c00');
         ctx.fillStyle = lg;
         ctx.beginPath();
-        ctx.roundRect(x - lw / 2, y - lh / 2, lw, lh, 5 * l.scale);
+        if (typeof ctx.roundRect === 'function') {
+          ctx.roundRect(lx, ly, lw, lh, lr);
+        } else {
+          ctx.moveTo(lx + lr, ly);
+          ctx.lineTo(lx + lw - lr, ly);
+          ctx.quadraticCurveTo(lx + lw, ly, lx + lw, ly + lr);
+          ctx.lineTo(lx + lw, ly + lh - lr);
+          ctx.quadraticCurveTo(lx + lw, ly + lh, lx + lw - lr, ly + lh);
+          ctx.lineTo(lx + lr, ly + lh);
+          ctx.quadraticCurveTo(lx, ly + lh, lx, ly + lh - lr);
+          ctx.lineTo(lx, ly + lr);
+          ctx.quadraticCurveTo(lx, ly, lx + lr, ly);
+          ctx.closePath();
+        }
         ctx.fill();
 
         // Bright flame core inside bottom of lantern

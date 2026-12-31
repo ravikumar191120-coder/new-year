@@ -53,8 +53,25 @@
   text-shadow: 0 0 28px rgba(255, 248, 220, 0.42), 0 4px 20px rgba(0, 0, 0, 0.5);
 }
 
+@keyframes eqWave {
+  0%, 100% {
+    transform: scaleY(0.35);
+    opacity: 0.72;
+  }
+  50% {
+    transform: scaleY(1.18);
+    opacity: 1;
+  }
+}
+
+.eq-bar-active {
+  transform-origin: center;
+  animation: eqWave 0.95s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .caret-blink {
+  .caret-blink,
+  .eq-bar-active {
     animation: none;
     opacity: 1;
   }

@@ -137,10 +137,17 @@ export function CodeTerminal({ currentTime, customRecipient }: CodeTerminalProps
     }
   }
 
-  // Smoothly scroll the code viewport so the active typing line always stays comfortably visible
+  // Smoothly scroll only inside the code viewport so the active typing line stays visible
   React.useEffect(() => {
-    if (activeLineRef.current && scrollRef.current) {
-      activeLineRef.current.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    const container = scrollRef.current;
+    const lineEl = activeLineRef.current;
+    if (!container || !lineEl) return;
+    const top = lineEl.offsetTop;
+    const bottom = top + lineEl.offsetHeight;
+    if (top < container.scrollTop) {
+      container.scrollTo({ top, behavior: 'smooth' });
+    } else if (bottom > container.scrollTop + container.clientHeight) {
+      container.scrollTo({ top: bottom - container.clientHeight, behavior: 'smooth' });
     }
   }, [activeLineNumber]);
 

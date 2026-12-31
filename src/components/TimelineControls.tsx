@@ -66,12 +66,16 @@ export function TimelineControls({
   };
 
   const buildShareUrl = (toVal: string, byVal: string): string => {
-    const url = new URL(window.location.href);
-    if (toVal.trim()) url.searchParams.set('to', toVal.trim());
-    else url.searchParams.delete('to');
-    if (byVal.trim()) url.searchParams.set('by', byVal.trim());
-    else url.searchParams.delete('by');
-    return url.toString();
+    try {
+      const url = new URL(window.location.href);
+      if (toVal.trim()) url.searchParams.set('to', toVal.trim());
+      else url.searchParams.delete('to');
+      if (byVal.trim()) url.searchParams.set('by', byVal.trim());
+      else url.searchParams.delete('by');
+      return url.toString();
+    } catch {
+      return window.location.href;
+    }
   };
 
   const handleShare = async () => {
@@ -92,7 +96,11 @@ export function TimelineControls({
     const cleanTo = draftRecipient.trim().slice(0, 24);
     const cleanBy = draftSender.trim().slice(0, 24) || 'Som';
     onChangeNames(cleanTo, cleanBy);
-    window.history.replaceState({}, '', buildShareUrl(cleanTo, cleanBy));
+    try {
+      window.history.replaceState({}, '', buildShareUrl(cleanTo, cleanBy));
+    } catch {
+      // Ignore in restricted iframe contexts
+    }
     setCustomizeOpen(false);
   };
 
