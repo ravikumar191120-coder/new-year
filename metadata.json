@@ -1,0 +1,6 @@
+{
+  "name": "Happy New Year 2027",
+  "description": "An interactive New Year 2027 kinetic typography and text-fireworks experience wishing Happy New Year 2,027 times across 60 languages.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

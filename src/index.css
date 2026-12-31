@@ -1,0 +1,61 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-wish: "Playfair Display", "Noto Sans Devanagari", "Noto Sans JP", "Noto Sans Arabic", "Noto Sans SC", "Noto Sans KR", Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background-color: #060714;
+    font-family: var(--font-display);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes cursorBlink {
+  0%, 49% {
+    opacity: 1;
+  }
+  50%, 100% {
+    opacity: 0.25;
+  }
+}
+
+.caret-blink {
+  animation: cursorBlink 0.9s steps(1) infinite;
+}
+
+.gold-gradient-text {
+  background: linear-gradient(180deg, #ffda83 0%, #f5ab3d 55%, #df8d24 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.headline-glow {
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.55), 0 0 12px rgba(255, 224, 160, 0.16);
+}
+
+.finale-headline-glow {
+  text-shadow: 0 0 28px rgba(255, 248, 220, 0.42), 0 4px 20px rgba(0, 0, 0, 0.5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .caret-blink {
+    animation: none;
+    opacity: 1;
+  }
+}
